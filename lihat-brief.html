@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Brief — EditinBang</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0b0f19;
+            color: #f3f4f6;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container { max-width: 620px; margin: 0 auto; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 { font-size: 24px; font-weight: 700; }
+        .header p { color: #9ca3af; font-size: 13px; margin-top: 5px; }
+
+        .card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 16px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #6366f1;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .field-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px solid #1f2937;
+            gap: 12px;
+        }
+
+        .field-row:last-child { border-bottom: none; }
+
+        .field-label {
+            font-size: 13px;
+            color: #6b7280;
+            min-width: 140px;
+            flex-shrink: 0;
+        }
+
+        .field-value {
+            font-size: 13px;
+            color: #f3f4f6;
+            font-weight: 500;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .field-value.full {
+            text-align: left;
+            width: 100%;
+        }
+
+        .field-row.vertical {
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(99,102,241,0.12);
+            color: #a5b4fc;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin: 2px;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(99,102,241,0.1);
+            color: #a5b4fc;
+            border: 1px solid rgba(99,102,241,0.2);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-link:hover { background: rgba(99,102,241,0.2); }
+
+        .btn-bahan {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #10b981;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-bahan:hover { background: #059669; }
+
+        .meta-text {
+            font-size: 12px;
+            color: #4b5563;
+            margin-top: 4px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .loading .spinner {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 12px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .not-found {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .not-found .icon { font-size: 48px; margin-bottom: 12px; }
+        .not-found h2 { font-size: 18px; color: #f3f4f6; margin-bottom: 6px; }
+        .not-found p { font-size: 13px; color: #6b7280; }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .no-pesanan-badge {
+            background: rgba(99,102,241,0.1);
+            border: 1px solid rgba(99,102,241,0.2);
+            color: #a5b4fc;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .submitted-time {
+            font-size: 12px;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📋 Detail Brief Klien</h1>
+        <p>EditinBang — Sistem Manajemen Pesanan</p>
+    </div>
+
+    <div id="content">
+        <div class="loading">
+            <span class="spinner">⏳</span>
+            Memuat brief...
+        </div>
+    </div>
+</div>
+
+<script>
+    const DB_BASE = 'https://editintrack-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+    const params  = new URLSearchParams(window.location.search);
+    const briefId = params.get('id');
+
+    function formatDate(iso) {
+        if (!iso) return '-';
+        return new Date(iso).toLocaleString('id-ID', {
+            day: 'numeric', month: 'long', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+    }
+
+    async function loadBrief() {
+        if (!briefId) {
+            showNotFound();
+            return;
+        }
+
+        try {
+            const res  = await fetch(`${DB_BASE}/brief/${briefId}.json`);
+            const data = await res.json();
+
+            if (!data) { showNotFound(); return; }
+
+            renderBrief(data);
+        } catch(e) {
+            showNotFound();
+        }
+    }
+
+    function showNotFound() {
+        document.getElementById('content').innerHTML = `
+            <div class="card not-found">
+                <div class="icon">🔍</div>
+                <h2>Brief Tidak Ditemukan</h2>
+                <p>Link mungkin salah atau brief belum dikirimkan klien.</p>
+            </div>`;
+    }
+
+    function renderBrief(d) {
+        // Vibe jadi badges
+        const vibes = d.vibe && d.vibe !== 'Tidak ditentukan'
+            ? d.vibe.split(',').map(v => `<span class="badge">${v.trim()}</span>`).join('')
+            : '<span style="color:#4b5563">Tidak ditentukan</span>';
+
+        // Link bahan
+        const bahanHTML = d.link_bahan && d.link_bahan !== '-'
+            ? `<a href="${d.link_bahan}" target="_blank" class="btn-bahan">📂 Buka Folder Bahan</a>`
+            : '<span style="color:#4b5563">Tidak dilampirkan</span>';
+
+        // Ref video
+        const refHTML = d.ref_video && d.ref_video !== '-'
+            ? `<a href="${d.ref_video}" target="_blank" class="btn-link">▶ Buka Referensi</a>`
+            : '<span style="color:#4b5563">Tidak ada</span>';
+
+        document.getElementById('content').innerHTML = `
+            <div class="top-bar">
+                <span class="no-pesanan-badge">${d.no_pesanan}</span>
+                <span class="submitted-time">Dikirim: ${formatDate(d.submitted_at)}</span>
+            </div>
+
+            <!-- Identitas -->
+            <div class="card">
+                <div class="section-label">👤 Identitas Klien</div>
+                <div class="field-row">
+                    <span class="field-label">Nama Klien</span>
+                    <span class="field-value">${d.nama_klien}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">No. Pesanan</span>
+                    <span class="field-value" style="font-family:monospace;color:#a5b4fc">${d.no_pesanan}</span>
+                </div>
+            </div>
+
+            <!-- Detail Project -->
+            <div class="card">
+                <div class="section-label">🎬 Detail Project</div>
+                <div class="field-row">
+                    <span class="field-label">Jenis Konten</span>
+                    <span class="field-value">${d.jenis_konten}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Durasi</span>
+                    <span class="field-value">${d.durasi}</span>
+                </div>
+                <div class="field-row vertical">
+                    <span class="field-label">Vibe / Gaya Editing</span>
+                    <div>${vibes}</div>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Referensi Video</span>
+                    <span class="field-value">${refHTML}</span>
+                </div>
+                <div class="field-row vertical">
+                    <span class="field-label">Instruksi Khusus</span>
+                    <span class="field-value full" style="color:#d1d5db;line-height:1.6">${d.instruksi}</span>
+                </div>
+            </div>
+
+            <!-- Bahan -->
+            <div class="card">
+                <div class="section-label">📁 Bahan & File</div>
+                <div class="field-row vertical">
+                    <span class="field-label">Folder Bahan</span>
+                    <div style="margin-top:4px">${bahanHTML}</div>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">Musik / Audio</span>
+                    <span class="field-value">${d.musik}</span>
+                </div>
+                <div class="field-row vertical">
+                    <span class="field-label">Catatan Tambahan</span>
+                    <span class="field-value full" style="color:#d1d5db;line-height:1.6">${d.catatan}</span>
+                </div>
+            </div>
+        `;
+    }
+
+    loadBrief();
+</script>
+
+</body>
+</html>

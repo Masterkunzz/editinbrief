@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isi Brief — EditinBang</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0b0f19;
+            color: #f3f4f6;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 32px 28px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #6366f1;
+            margin-bottom: 18px;
+            margin-top: 28px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .section-title:first-child { margin-top: 0; }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 7px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #d1d5db;
+        }
+
+        .required { color: #f87171; }
+
+        /* Tooltip info button */
+        .info-btn {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #374151;
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .info-btn:hover { background: #6366f1; color: #fff; }
+
+        .tooltip-box {
+            display: none;
+            position: absolute;
+            top: 24px;
+            left: 0;
+            z-index: 99;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 14px 16px;
+            width: 300px;
+            font-size: 13px;
+            color: #d1d5db;
+            line-height: 1.6;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .tooltip-box.visible { display: block; }
+
+        .tooltip-box ol {
+            padding-left: 16px;
+            margin-top: 6px;
+        }
+
+        .tooltip-box ol li { margin-bottom: 5px; }
+
+        .tooltip-box strong { color: #a5b4fc; }
+
+        input[type="text"],
+        input[type="url"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            color: #f3f4f6;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99,102,241,0.15);
+        }
+
+        select option { background: #1f2937; }
+
+        textarea { resize: vertical; min-height: 90px; }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: border 0.2s;
+            font-size: 13px;
+            color: #d1d5db;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #6366f1;
+            flex-shrink: 0;
+        }
+
+        .checkbox-item:has(input:checked) {
+            border-color: #6366f1;
+            background: rgba(99,102,241,0.08);
+            color: #a5b4fc;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            margin-top: 28px;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Success screen */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .success-icon {
+            font-size: 52px;
+            margin-bottom: 16px;
+        }
+
+        .success-screen h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .success-screen p {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .link-box {
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .link-box span {
+            flex: 1;
+            font-size: 13px;
+            color: #a5b4fc;
+            word-break: break-all;
+            text-align: left;
+        }
+
+        .btn-copy {
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .btn-copy:hover { background: #4f46e5; }
+
+        .instruction-box {
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: #a5b4fc;
+            text-align: left;
+            line-height: 1.7;
+        }
+
+        .instruction-box strong { color: #c7d2fe; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📋 Form Brief Klien</h1>
+        <p>Isi detail project kamu dengan lengkap, biar editor bisa kerja maksimal!</p>
+    </div>
+
+    <div class="card">
+
+        <!-- FORM -->
+        <div id="form-section">
+
+            <div class="section-title">👤 Identitas</div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Nama Kamu <span class="required">*</span></label></div>
+                <input type="text" id="nama" placeholder="Nama lengkap / username" required>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Nomor Pesanan <span class="required">*</span></label></div>
+                <input type="text" id="noPesanan" placeholder="Cek di pesan WA dari kami, misal: EDITINBANG-1234" required>
+            </div>
+
+            <div class="section-title">🎬 Detail Project</div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Jenis Konten <span class="required">*</span></label></div>
+                <select id="jenisKonten">
+                    <option value="" disabled selected>— Pilih jenis —</option>
+                    <option value="YouTube Shorts / Reels / TikTok">YouTube Shorts / Reels / TikTok</option>
+                    <option value="YouTube Long Video">YouTube Long Video</option>
+                    <option value="Video Promosi / Iklan">Video Promosi / Iklan</option>
+                    <option value="Cinematic / Wedding">Cinematic / Wedding</option>
+                    <option value="Video Tugas / Presentasi">Video Tugas / Presentasi</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Durasi Video yang Diinginkan</label></div>
+                <input type="text" id="durasi" placeholder="Misal: 60 detik, 5-7 menit, bebas">
+            </div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Vibe / Gaya Editing <span class="required">*</span></label></div>
+                <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" value="Energik & Fast Cut"> Energik & Fast Cut</label>
+                    <label class="checkbox-item"><input type="checkbox" value="Cinematic & Slow"> Cinematic & Slow</label>
+                    <label class="checkbox-item"><input type="checkbox" value="Aesthetic & Soft"> Aesthetic & Soft</label>
+                    <label class="checkbox-item"><input type="checkbox" value="Funny & Meme"> Funny & Meme</label>
+                    <label class="checkbox-item"><input type="checkbox" value="Profesional & Clean"> Profesional & Clean</label>
+                    <label class="checkbox-item"><input type="checkbox" value="Horror / Dark"> Horror / Dark</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Referensi Video</label></div>
+                <input type="url" id="refVideo" placeholder="Link YouTube / TikTok yang stylenya mirip yang kamu mau">
+            </div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Instruksi Khusus</label></div>
+                <textarea id="instruksi" placeholder="Hal-hal spesifik yang HARUS ada atau TIDAK BOLEH ada di video kamu..."></textarea>
+            </div>
+
+            <div class="section-title">📁 Bahan & File</div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label>Link Folder Bahan <span class="required">*</span></label>
+                    <!-- Tombol info -->
+                    <div style="position:relative;">
+                        <button class="info-btn" id="info-btn" type="button" onclick="toggleTooltip()">i</button>
+                        <div class="tooltip-box" id="tooltip-box">
+                            <strong>📂 Cara upload bahan ke Google Drive:</strong>
+                            <ol>
+                                <li>Buka <strong>Google Drive</strong> (drive.google.com)</li>
+                                <li>Klik <strong>"+ Baru"</strong> → <strong>"Folder baru"</strong></li>
+                                <li>Beri nama folder, misal: <strong>Brief-NamaSaya</strong></li>
+                                <li>Upload semua file bahan ke dalam folder itu</li>
+                                <li>Klik kanan folder → <strong>"Bagikan"</strong></li>
+                                <li>Ubah akses ke <strong>"Siapa saja yang memiliki link"</strong></li>
+                                <li>Salin link-nya dan tempel di sini</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <input type="url" id="linkBahan" placeholder="https://drive.google.com/drive/folders/..." required>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Ada Musik / Audio Spesifik?</label></div>
+                <input type="text" id="musik" placeholder="Judul lagu / link, atau tulis 'Bebas pilihkan editor'">
+            </div>
+
+            <div class="form-group">
+                <div class="label-row"><label>Catatan Tambahan</label></div>
+                <textarea id="catatan" placeholder="Informasi lain yang perlu editor tahu..."></textarea>
+            </div>
+
+            <button class="btn-submit" id="submit-btn" onclick="submitBrief()">
+                📤 Kirim Brief
+            </button>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="success-screen" id="success-screen">
+            <div class="success-icon">🎉</div>
+            <h2>Brief Berhasil Dikirim!</h2>
+            <p>Salin link di bawah ini dan kirimkan ke kami via WhatsApp.<br>Editor akan segera mengerjakan project kamu!</p>
+
+            <div class="link-box">
+                <span id="generated-link">-</span>
+                <button class="btn-copy" onclick="copyLink()">Salin</button>
+            </div>
+
+            <div class="instruction-box">
+                📲 <strong>Langkah selanjutnya:</strong><br>
+                Kirim link di atas ke WhatsApp kami, dan sebutkan nomor pesananmu. Editor akan mengecek brief kamu segera!
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script type="module">
+    const DB_BASE = 'https://editintrack-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const BASE_URL = window.location.origin + '/lihat-brief.html';
+
+    // Toggle tooltip
+    window.toggleTooltip = function() {
+        const box = document.getElementById('tooltip-box');
+        box.classList.toggle('visible');
+    };
+
+    // Tutup tooltip kalau klik di luar
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#info-btn') && !e.target.closest('#tooltip-box')) {
+            document.getElementById('tooltip-box').classList.remove('visible');
+        }
+    });
+
+    window.submitBrief = async function() {
+        const nama      = document.getElementById('nama').value.trim();
+        const noPesanan = document.getElementById('noPesanan').value.trim();
+        const jenis     = document.getElementById('jenisKonten').value;
+        const linkBahan = document.getElementById('linkBahan').value.trim();
+
+        // Validasi
+        if (!nama || !noPesanan || !jenis || !linkBahan) {
+            alert('Mohon isi semua field yang wajib diisi (ditandai *)');
+            return;
+        }
+
+        // Kumpulin vibe yang dicentang
+        const vibes = [...document.querySelectorAll('.checkbox-group input:checked')]
+            .map(c => c.value).join(', ') || 'Tidak ditentukan';
+
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Mengirim...';
+
+        // Buat ID unik untuk brief
+        const briefId = noPesanan + '-BRIEF';
+
+        const data = {
+            nama_klien  : nama,
+            no_pesanan  : noPesanan,
+            jenis_konten: jenis,
+            durasi      : document.getElementById('durasi').value || '-',
+            vibe        : vibes,
+            ref_video   : document.getElementById('refVideo').value || '-',
+            instruksi   : document.getElementById('instruksi').value || '-',
+            link_bahan  : linkBahan,
+            musik       : document.getElementById('musik').value || '-',
+            catatan     : document.getElementById('catatan').value || '-',
+            submitted_at: new Date().toISOString(),
+            brief_id    : briefId
+        };
+
+        try {
+            await fetch(`${DB_BASE}/brief/${briefId}.json`, {
+                method: 'PUT',
+                body: JSON.stringify(data)
+            });
+
+            // Tampilkan success + link
+            const link = `${BASE_URL}?id=${briefId}`;
+            document.getElementById('generated-link').textContent = link;
+            document.getElementById('form-section').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'block';
+
+        } catch(e) {
+            alert('Gagal mengirim brief. Coba lagi ya!');
+            btn.disabled = false;
+            btn.textContent = '📤 Kirim Brief';
+        }
+    };
+
+    window.copyLink = function() {
+        const link = document.getElementById('generated-link').textContent;
+        navigator.clipboard.writeText(link).then(() => {
+            const btn = document.querySelector('.btn-copy');
+            btn.textContent = '✓ Tersalin!';
+            setTimeout(() => btn.textContent = 'Salin', 2000);
+        });
+    };
+</script>
+
+</body>
+</html>
